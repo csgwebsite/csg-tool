@@ -6,9 +6,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.dhphat.festool</string>
+			<string>com.cargolink.coctask</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>com.cargolink.coctask</string>
 				<string>com.dhphat.festool</string>
 			</array>
 		</dict>
@@ -18,7 +19,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>FES Task</string>
+	<string>Cóc Task</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -56,5 +57,7 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>
