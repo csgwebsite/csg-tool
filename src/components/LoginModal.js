@@ -1,6 +1,6 @@
 import { initLucide } from '../utils/helpers.js';
 import { supabase } from '../data/supabase.js';
-import { getSettings } from '../data/store.js';
+import { getSettings, enterDemoMode } from '../data/store.js';
 import { customAlert } from './CustomModal.js';
 
 export function showLoginModal() {
@@ -31,12 +31,27 @@ export function showLoginModal() {
               </svg>
               Đăng nhập với Google
             </button>
+            <button type="button" id="demo-mode-btn" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;cursor:pointer;border-radius:12px;border:1px dashed #d1d5db;background:#f9fafb;width:100%;font-family:inherit;font-size:13px;font-weight:600;color:#4b5563;transition:all 0.2s ease;">
+              Chế độ dùng thử (Demo Mode)
+            </button>
         </div>
         <div style="text-align:center;padding:12px;font-size:10px;color:#6b7280;border-top:1px solid #f3f4f6;">CLB Truyền thông Cóc Sài Gòn © 2026</div>
       </div>
     `;
 
     initLucide();
+
+    const demoBtn = root.querySelector('#demo-mode-btn');
+    if (demoBtn) {
+      demoBtn.onmouseover = function () { this.style.background = '#f3f4f6'; };
+      demoBtn.onmouseout = function () { this.style.background = '#f9fafb'; };
+      demoBtn.onclick = async function () {
+        demoBtn.textContent = 'Đang mở Demo Mode...';
+        demoBtn.disabled = true;
+        await enterDemoMode();
+        resolve(true);
+      };
+    }
 
     const btn = root.querySelector('#google-login-btn');
     btn.onmouseover = function () { this.style.background = '#f9fafb'; };

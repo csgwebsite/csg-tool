@@ -16,6 +16,58 @@ export function subscribe(fn) { listeners.add(fn); return () => listeners.delete
 const memStore = new Map();
 ['projects', 'members', 'tasks', 'data_items', 'tags', 'notifications'].forEach(k => memStore.set(k, []));
 
+let demoMode = false;
+export function isDemoMode() { return demoMode; }
+
+export async function enterDemoMode() {
+    demoMode = true;
+    saveLocal(KEYS.settings, loadLocal(KEYS.settings) || { theme: 'light', sidebarCollapsed: false, customLogo: '' });
+    const { getSampleData } = await import('./sampleData.js');
+    const sample = getSampleData();
+    const now = new Date();
+    const isoOffset = (days) => new Date(now.getTime() + days * 86400000).toISOString().slice(0, 10);
+
+    const demoMembers = sample.members.slice(0, 6).map((m, idx) => ({
+        ...m,
+        isAdmin: idx < 2,
+        isMaster: idx === 0,
+        fullName: idx === 0 ? 'Demo Reviewer (Admin)' : m.fullName,
+        projectRoles: { PRJ_DEMO_1: idx === 0 ? 'Leader' : 'Member', PRJ_DEMO_2: idx === 1 ? 'Leader' : 'Member' },
+    }));
+
+    const demoProjects = [
+        { id: 'PRJ_DEMO_1', code: 'CSG', name: 'Cóc Sài Gòn Orientation 2026', description: 'Chiến dịch truyền thông và sự kiện chào đón tân sinh viên.', status: 'active', startDate: isoOffset(-15), endDate: isoOffset(30), color: '#f59e0b', createdAt: now.toISOString() },
+        { id: 'PRJ_DEMO_2', code: 'MKT', name: 'Chuỗi ấn phẩm Truyền thông Q4', description: 'Kế hoạch nội dung, thiết kế và sản xuất media của CLB.', status: 'active', startDate: isoOffset(-7), endDate: isoOffset(21), color: '#10b981', createdAt: now.toISOString() },
+    ];
+
+    const demoTasks = [
+        { id: 'CSG00001', code: 'CSG00001', title: 'Thiết kế key visual sự kiện chào tân sinh viên', description: 'Hoàn thiện bộ nhận diện chính, banner và avatar frame.', projectId: 'PRJ_DEMO_1', priority: 'high', assigneeId: 'MEM001', assignerId: 'MEM002', reviewerId: 'MEM001', deadline: isoOffset(3), status: 'incomplete', tags: ['TAG_DESIGN1234'], createdBy: 'MEM002', createdAt: now.toISOString(), comments: [] },
+        { id: 'CSG00002', code: 'CSG00002', title: 'Chốt kịch bản MC & timeline sân khấu', description: 'Rà soát kịch bản chi tiết từng tiết mục và danh sách khách mời.', projectId: 'PRJ_DEMO_1', priority: 'medium', assigneeId: 'MEM002', assignerId: 'MEM001', reviewerId: 'MEM001', deadline: isoOffset(5), status: 'pending_approval', tags: ['TAG_OPERATE123'], createdBy: 'MEM001', createdAt: now.toISOString(), comments: [] },
+        { id: 'CSG00003', code: 'CSG00003', title: 'Đặt hội trường và thiết bị âm thanh ánh sáng', description: 'Xác nhận lịch sử dụng hội trường và checklist kỹ thuật.', projectId: 'PRJ_DEMO_1', priority: 'high', assigneeId: 'MEM003', assignerId: 'MEM001', reviewerId: 'MEM001', deadline: isoOffset(-2), status: 'complete', tags: ['TAG_BOOKING123'], createdBy: 'MEM001', createdAt: now.toISOString(), comments: [] },
+        { id: 'MKT00001', code: 'MKT00001', title: 'Lên lịch đăng bài fanpage tuần này', description: 'Chuẩn bị 5 bài đăng kèm hình ảnh minh họa và CTA đăng ký.', projectId: 'PRJ_DEMO_2', priority: 'medium', assigneeId: 'MEM001', assignerId: 'MEM002', reviewerId: 'MEM002', deadline: isoOffset(4), status: 'incomplete', tags: ['TAG_CONTENT123'], createdBy: 'MEM002', createdAt: now.toISOString(), comments: [] },
+        { id: 'MKT00002', code: 'MKT00002', title: 'Tổng hợp báo cáo tương tác tháng trước', description: 'Thống kê reach, tương tác và tỉ lệ đăng ký theo từng kênh.', projectId: 'PRJ_DEMO_2', priority: 'low', assigneeId: 'MEM004', assignerId: 'MEM001', reviewerId: 'MEM001', deadline: isoOffset(-1), status: 'complete', tags: ['TAG_EMAIL12345'], createdBy: 'MEM001', createdAt: now.toISOString(), comments: [] },
+    ];
+
+    const demoDataItems = [
+        { id: 'DATA_DEMO_1', category: 'document', title: 'Brand Guidelines Cóc Sài Gòn 2026', description: 'Quy chuẩn logo, màu sắc và font chữ dùng chung cho CLB.', link: 'https://task.fptsx.space', createdBy: 'MEM001', createdAt: now.toISOString() },
+        { id: 'DATA_DEMO_2', category: 'template', title: 'Mẫu checklist vận hành sự kiện', description: 'Danh sách đầu mục chuẩn bị trước, trong và sau sự kiện.', link: 'https://task.fptsx.space', createdBy: 'MEM002', createdAt: now.toISOString() },
+    ];
+
+    const demoNotifications = [
+        { id: 'NOTIF_DEMO_1', userId: 'MEM001', title: 'Chào mừng đến chế độ Demo', content: 'Bạn đang trải nghiệm Cóc Task với dữ liệu mẫu. Mọi thay đổi chỉ lưu tạm trên thiết bị.', type: 'task', linkId: 'CSG00001', isRead: false, createdAt: now.toISOString() },
+        { id: 'NOTIF_DEMO_2', userId: 'MEM001', title: 'Task chờ duyệt', content: 'Task "Chốt kịch bản MC & timeline sân khấu" đang chờ bạn duyệt.', type: 'task', linkId: 'CSG00002', isRead: false, createdAt: now.toISOString() },
+    ];
+
+    memStore.set(KEYS.tags, sample.tags);
+    memStore.set(KEYS.members, demoMembers);
+    memStore.set(KEYS.projects, demoProjects);
+    memStore.set(KEYS.tasks, demoTasks);
+    memStore.set(KEYS.dataItems, demoDataItems);
+    memStore.set(KEYS.notifications, demoNotifications);
+    memStore.set(KEYS.currentUser, demoMembers[0]);
+    emit();
+}
+
 let storageAvailable = null;
 function checkStorage() {
     if (storageAvailable !== null) return storageAvailable;
@@ -256,6 +308,7 @@ export function getProjects() { return memStore.get(KEYS.projects); }
 export function getProject(id) { return getProjects().find(p => p.id === id); }
 export async function addProject(p) {
     const a = getProjects(); a.push(p); emit();
+    if (demoMode) return;
     const { error } = await supabase.from(KEYS.projects).insert([filterProject(p)]);
     if (error) console.error('addProject error:', error);
 }
@@ -264,16 +317,16 @@ export async function updateProject(id, u) {
     const idx = list.findIndex(p => p.id === id);
     if (idx > -1) list[idx] = { ...list[idx], ...u };
     emit();
+    if (demoMode) return;
     const { error } = await supabase.from(KEYS.projects).update(filterProject(u)).eq('id', id);
     if (error) console.error('updateProject error:', error);
 }
 export function deleteProject(id) {
     const list = memStore.get(KEYS.projects); memStore.set(KEYS.projects, list.filter(p => p.id !== id));
     emit();
-    supabase.from(KEYS.projects).delete().eq('id', id).then(({ error }) => { if (error) console.error(error); });
-
-    // Cascading delete tasks in memory (optionally rely on triggers, but we do it manually here)
     memStore.set(KEYS.tasks, memStore.get(KEYS.tasks).filter(t => t.projectId !== id));
+    if (demoMode) return;
+    supabase.from(KEYS.projects).delete().eq('id', id).then(({ error }) => { if (error) console.error(error); });
     supabase.from(KEYS.tasks).delete().eq('projectId', id).then();
 }
 
@@ -295,6 +348,7 @@ function filterMember(m) {
 
 export function addMember(m) {
     const a = getMembers(); a.push(m); emit();
+    if (demoMode) return;
     supabase.from(KEYS.members).insert([filterMember(m)]).then(({ error }) => { if (error) console.error(error); });
 }
 export function updateMember(id, u) {
@@ -330,11 +384,13 @@ export function updateMember(id, u) {
         }
     }
     emit();
+    if (demoMode) return;
     supabase.from(KEYS.members).update(filterMember(u)).eq('id', id).then(({ error }) => { if (error) console.error(error); });
 }
 export function deleteMember(id) {
     const list = memStore.get(KEYS.members); memStore.set(KEYS.members, list.filter(m => m.id !== id));
     emit();
+    if (demoMode) return;
     supabase.from(KEYS.members).delete().eq('id', id).then(({ error }) => { if (error) console.error(error); });
 }
 
@@ -368,6 +424,7 @@ export async function addTask(t) {
             isRead: false
         });
     }
+    if (demoMode) return;
     // Await insert để đảm bảo record đã commit vào Supabase trước khi hàm trả về.
     // Điều này ngăn race condition: generateTaskId lần sau sẽ thấy đúng max number.
     const { error } = await supabase.from(KEYS.tasks).insert([filterTask(t)]);
@@ -409,11 +466,13 @@ export function updateTask(id, u) {
         }
     }
     emit();
+    if (demoMode) return;
     supabase.from(KEYS.tasks).update(filterTask(u)).eq('id', id).then(({ error }) => { if (error) console.error(error); });
 }
 export function deleteTask(id) {
     const list = memStore.get(KEYS.tasks); memStore.set(KEYS.tasks, list.filter(t => t.id !== id));
     emit();
+    if (demoMode) return;
     supabase.from(KEYS.tasks).delete().eq('id', id).then(({ error }) => { if (error) console.error(error); });
 }
 // Sinh một code ĐỘC NHẤT để dùng làm CẢ id lẫn code của task (giống Members: MEM001).
@@ -424,10 +483,12 @@ export async function generateTaskId(projectId) {
 
     // Query theo prefix (id LIKE 'CRE%') thay vì projectId, bắt được mọi task cùng prefix
     // kể cả task cũ dùng UUID hay task từ project khác cùng code.
-    const { data: remoteData, error } = await supabase
-        .from('tasks')
-        .select('id, code')
-        .like('id', `${prefix}%`);
+    const { data: remoteData, error } = demoMode
+        ? { data: null, error: null }
+        : await supabase
+            .from('tasks')
+            .select('id, code')
+            .like('id', `${prefix}%`);
 
     const sourceList = (remoteData && !error)
         ? remoteData
@@ -449,6 +510,7 @@ export const generateTaskCode = generateTaskId;
 export function getDataItems() { return memStore.get(KEYS.dataItems); }
 export function addDataItem(i) {
     const a = getDataItems(); a.push(i); emit();
+    if (demoMode) return;
     supabase.from(KEYS.dataItems).insert([i]).then(({ error }) => { if (error) console.error(error); });
 }
 export function updateDataItem(id, u) {
@@ -456,11 +518,13 @@ export function updateDataItem(id, u) {
     const idx = list.findIndex(i => i.id === id);
     if (idx > -1) list[idx] = { ...list[idx], ...u };
     emit();
+    if (demoMode) return;
     supabase.from(KEYS.dataItems).update(u).eq('id', id).then(({ error }) => { if (error) console.error(error); });
 }
 export function deleteDataItem(id) {
     const list = memStore.get(KEYS.dataItems); memStore.set(KEYS.dataItems, list.filter(i => i.id !== id));
     emit();
+    if (demoMode) return;
     supabase.from(KEYS.dataItems).delete().eq('id', id).then(({ error }) => { if (error) console.error(error); });
 }
 
@@ -473,6 +537,7 @@ export function deleteMilestone(id) { deleteDataItem(id); }
 export function getTags() { return memStore.get(KEYS.tags); }
 export function addTag(t) {
     const a = getTags(); a.push(t); emit();
+    if (demoMode) return;
     supabase.from(KEYS.tags).insert([t]).then(({ error }) => { if (error) console.error(error); });
 }
 export function updateTag(id, u) {
@@ -480,11 +545,13 @@ export function updateTag(id, u) {
     const idx = list.findIndex(t => t.id === id);
     if (idx > -1) list[idx] = { ...list[idx], ...u };
     emit();
+    if (demoMode) return;
     supabase.from(KEYS.tags).update(u).eq('id', id).then(({ error }) => { if (error) console.error(error); });
 }
 export function deleteTag(id) {
     const list = memStore.get(KEYS.tags); memStore.set(KEYS.tags, list.filter(t => t.id !== id));
     emit();
+    if (demoMode) return;
     supabase.from(KEYS.tags).delete().eq('id', id).then(({ error }) => { if (error) console.error(error); });
 }
 
@@ -519,11 +586,18 @@ export function updateSettings(u) {
 }
 
 // Current User
-export function getCurrentUser() { return loadLocal(KEYS.currentUser); }
-export function setCurrentUser(u) { saveLocal(KEYS.currentUser, u); emit(); }
+export function getCurrentUser() { return demoMode ? memStore.get(KEYS.currentUser) : loadLocal(KEYS.currentUser); }
+export function setCurrentUser(u) { if (demoMode) { memStore.set(KEYS.currentUser, u); emit(); return; } saveLocal(KEYS.currentUser, u); emit(); }
 export function isAdmin() { const u = getCurrentUser(); return u?.isAdmin === true || u?.isMaster === true; }
 export function isMaster() { const u = getCurrentUser(); return u?.isMaster === true || u?.isAdmin === true; }
 export async function logout() {
+    if (demoMode) {
+        demoMode = false;
+        ['projects', 'members', 'tasks', 'data_items', 'tags', 'notifications'].forEach(k => memStore.set(k, []));
+        memStore.delete(KEYS.currentUser);
+        window.location.reload();
+        return;
+    }
     try { await supabase.auth.signOut(); } catch (e) { console.error('Logout error', e); }
     memStore.delete(KEYS.currentUser);
     try { localStorage.removeItem(KEYS.currentUser); } catch { }
@@ -548,12 +622,14 @@ export function getMyNotifications() {
 export function createNotification(n) {
     if (!n.userId) return;
     const a = memStore.get(KEYS.notifications) || []; a.push(n); emit();
+    if (demoMode) return;
     supabase.from(KEYS.notifications).insert([n]).then(({ error }) => { if (error) console.error(error); });
 }
 export function markAsRead(id) {
     const list = memStore.get(KEYS.notifications) || [];
     const idx = list.findIndex(n => n.id === id);
     if (idx > -1) { list[idx] = { ...list[idx], isRead: true }; emit(); }
+    if (demoMode) return;
     supabase.from(KEYS.notifications).update({ isRead: true }).eq('id', id).then();
 }
 export function markAllAsRead() {
@@ -565,5 +641,6 @@ export function markAllAsRead() {
         if (n.userId === user.id && !n.isRead) { n.isRead = true; updated = true; }
     });
     if (updated) emit();
+    if (demoMode) return;
     supabase.from(KEYS.notifications).update({ isRead: true }).eq('userId', user.id).eq('isRead', false).then();
 }

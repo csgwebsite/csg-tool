@@ -2,7 +2,7 @@ import './styles/global.css';
 import './styles/components.css';
 import './styles/layout.css';
 
-import { initStore, getCurrentUser, getSettings, isAdmin, getMembers, setCurrentUser, getTasks, subscribe, getMyNotifications, markAsRead, markAllAsRead, getTask, getProject, logout } from './data/store.js';
+import { initStore, getCurrentUser, getSettings, isAdmin, getMembers, setCurrentUser, getTasks, subscribe, getMyNotifications, markAsRead, markAllAsRead, getTask, getProject, logout, isDemoMode } from './data/store.js';
 import { renderSidebar, bindSidebarEvents } from './components/Sidebar.js';
 import { showLoginModal } from './components/LoginModal.js';
 import { renderDashboard, bindDashboardEvents } from './pages/Dashboard.js';
@@ -484,6 +484,12 @@ function bindMobileMenu() {
 }
 
 async function checkAuthAndRender() {
+  if (isDemoMode()) {
+    renderApp();
+    hideLoadingScreen();
+    return;
+  }
+
   document.querySelectorAll('.loading-screen').forEach(el => el.remove());
   document.body.insertAdjacentHTML('beforeend', renderLoadingScreen());
   updateLoadingProgress(10);
